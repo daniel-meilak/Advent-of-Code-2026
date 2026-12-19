@@ -15,8 +15,7 @@ fn sorted_id_list(input: &str) -> Option<Vec<(u64, u64)>> {
     }
 
     let mut ids: Vec<_> = counts.into_iter().collect();
-    ids.sort_by(|a, b| b.1.cmp(&a.1));
-
+    ids.sort_by_key(|a| std::cmp::Reverse(a.1));
     Some(ids)
 }
 

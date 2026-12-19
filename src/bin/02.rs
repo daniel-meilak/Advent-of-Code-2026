@@ -1,52 +1,35 @@
-use std::{collections::HashMap, sync::LazyLock};
-
 advent_of_code::solution!(2);
 
-static DISTANCES: LazyLock<HashMap<(char, char), u64>> = LazyLock::new(|| {
-    HashMap::from([
-        (('r', 'o'), 1),
-        (('r', 'y'), 2),
-        (('r', 'g'), 3),
-        (('r', 'b'), 4),
-        (('r', 'v'), 5),
-        (('o', 'r'), 5),
-        (('o', 'y'), 1),
-        (('o', 'g'), 2),
-        (('o', 'b'), 3),
-        (('o', 'v'), 4),
-        (('y', 'r'), 4),
-        (('y', 'o'), 5),
-        (('y', 'g'), 1),
-        (('y', 'b'), 2),
-        (('y', 'v'), 3),
-        (('g', 'r'), 3),
-        (('g', 'o'), 4),
-        (('g', 'y'), 5),
-        (('g', 'b'), 1),
-        (('g', 'v'), 2),
-        (('b', 'r'), 2),
-        (('b', 'o'), 3),
-        (('b', 'y'), 4),
-        (('b', 'g'), 5),
-        (('b', 'v'), 1),
-        (('v', 'r'), 1),
-        (('v', 'o'), 2),
-        (('v', 'y'), 3),
-        (('v', 'g'), 4),
-        (('v', 'b'), 5),
-    ])
-});
+fn value(c: char) -> usize {
+    match c {
+        'r' => 1,
+        'o' => 2,
+        'y' => 3,
+        'g' => 4,
+        'b' => 5,
+        'v' => 6,
+        _ => 0,
+    }
+}
 
-pub fn part_one(input: &str) -> Option<u64> {
+fn distances(a: usize, b: usize) -> usize {
+    if b > a {
+        b - a
+    } else {
+        6 - a + b
+    }
+}
+
+pub fn part_one(input: &str) -> Option<usize> {
     let mut distance = 0;
-    let mut position = 'r';
+    let mut position = 1;
 
-    for step in input.trim().chars() {
+    for step in input.trim().chars().map(value) {
         if position == step {
             distance += 6;
             continue;
         } else {
-            distance += DISTANCES[&(position, step)];
+            distance += distances(position, step);
         }
 
         position = step;
@@ -55,33 +38,29 @@ pub fn part_one(input: &str) -> Option<u64> {
     Some(distance)
 }
 
-pub fn part_two(input: &str) -> Option<u64> {
-    const ORDER: [char; 6] = ['r', 'v', 'b', 'g', 'y', 'o'];
+pub fn part_two(input: &str) -> Option<usize> {
+    let order = [1, 6, 5, 4, 3, 2];
+    let mut count = [0; 7];
 
-    let mut count = HashMap::new();
-
-    for step in input.trim().chars() {
-        count
-            .entry(step)
-            .and_modify(|value| *value += 1)
-            .or_insert(1);
+    for step in input.trim().chars().map(value) {
+        count[step] += 1;
     }
 
     let mut distance = 0;
-    let mut position = 'r';
-    for step in ORDER {
-        if !count.contains_key(&step) {
+    let mut position = 1;
+    for step in order {
+        if count[step] == 0 {
             continue;
         }
 
         if position == step {
             distance += 6;
         } else {
-            distance += DISTANCES[&(position, step)];
+            distance += distances(position, step);
             position = step;
         }
 
-        distance += 6 * (count[&step] - 1);
+        distance += 6 * (count[step] - 1);
     }
 
     Some(distance)

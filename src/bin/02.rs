@@ -13,11 +13,7 @@ fn value(c: char) -> usize {
 }
 
 fn distances(a: usize, b: usize) -> usize {
-    if b > a {
-        b - a
-    } else {
-        6 - a + b
-    }
+    if b > a { b - a } else { 6 - a + b }
 }
 
 pub fn part_one(input: &str) -> Option<usize> {

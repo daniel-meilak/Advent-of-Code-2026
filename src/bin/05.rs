@@ -20,7 +20,7 @@ fn replace(value: u64, from: char, to: char) -> u64 {
         .unwrap()
 }
 
-fn parse(button: &Vec<char>, value: u64) -> u64 {
+fn parse(button: &[char], value: u64) -> u64 {
     match button[1] {
         '*' => value * to_digit(button[2]),
         '/' => value / to_digit(button[2]),
@@ -35,7 +35,11 @@ fn parse(button: &Vec<char>, value: u64) -> u64 {
 }
 
 pub fn part_one(input: &str) -> Option<u64> {
-    let operations: Vec<Vec<_>> = input.trim().split(" ").map(|s| s.chars().collect()).collect();
+    let operations: Vec<Vec<_>> = input
+        .trim()
+        .split(" ")
+        .map(|s| s.chars().collect())
+        .collect();
 
     let mut unique_results = HashSet::new();
     for combination in itertools::repeat_n(operations.iter(), 3).multi_cartesian_product() {
@@ -51,7 +55,11 @@ pub fn part_one(input: &str) -> Option<u64> {
 }
 
 pub fn part_two(input: &str) -> Option<u64> {
-    let operations: Vec<Vec<_>> = input.trim().split(" ").map(|s| s.chars().collect()).collect();
+    let operations: Vec<Vec<_>> = input
+        .trim()
+        .split(" ")
+        .map(|s| s.chars().collect())
+        .collect();
 
     let allowed_ops = (1_u64 << operations.len()) - 1;
     let mut unique_results = HashSet::new();
@@ -65,7 +73,10 @@ pub fn part_two(input: &str) -> Option<u64> {
             continue;
         }
 
-        if seen.get(&current).is_some_and(|&old_ops| ops & old_ops == ops) {
+        if seen
+            .get(&current)
+            .is_some_and(|&old_ops| ops & old_ops == ops)
+        {
             continue;
         }
 

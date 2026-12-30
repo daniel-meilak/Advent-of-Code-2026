@@ -119,12 +119,19 @@ fn broadcast(input: &str) -> usize {
             }
 
             let next_steps = steps + 1;
-            if best_steps.get(&next).is_some_and(|&previous| previous <= next_steps) {
+            if best_steps
+                .get(&next)
+                .is_some_and(|&previous| previous <= next_steps)
+            {
                 continue;
             }
 
             best_steps.insert(next.clone(), next_steps);
-            queue.push(Reverse((next_steps + heuristic(&next, &distances), next, next_steps)));
+            queue.push(Reverse((
+                next_steps + heuristic(&next, &distances),
+                next,
+                next_steps,
+            )));
         }
     }
 

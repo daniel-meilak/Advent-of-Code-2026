@@ -36,20 +36,23 @@ fn parse(input: &str) -> (Vec<Vec<char>>, Vec<Point>, Vec<Point>) {
     (grid, starting_positions, shelters)
 }
 
-fn distances_from(grid: &[Vec<char>], start: Point) -> HashMap<Point, usize> {
-    let mut distances = HashMap::from([(start, 0)]);
+fn distances_from(grid: &[Vec<char>], start: Point) -> Vec<Vec<Option<usize>>> {
+    let mut distances = grid.iter().map(|row| vec![None; row.len()]).collect_vec();
     let mut queue = VecDeque::from([start]);
 
+    distances[start.y][start.x] = Some(0);
+
     while let Some(current) = queue.pop_front() {
-        let next_distance = distances[&current] + 1;
+        let next_distance = distances[current.y][current.x].unwrap() + 1;
+
         for (dx, dy) in DIRECTIONS {
             let next = Point::new(
                 current.x.wrapping_add_signed(dx),
                 current.y.wrapping_add_signed(dy),
             );
 
-            if grid[next.y][next.x] != '#' && !distances.contains_key(&next) {
-                distances.insert(next, next_distance);
+            if grid[next.y][next.x] != '#' && distances[next.y][next.x].is_none() {
+                distances[next.y][next.x] = Some(next_distance);
                 queue.push_back(next);
             }
         }
@@ -64,18 +67,18 @@ fn instructions(input: &str) -> usize {
     positions
         .iter()
         .zip(shelters)
-        .map(|(&start, shelter)| {
+        .filter_map(|(&start, shelter)| {
             let distances = distances_from(&grid, start);
-            distances[&shelter]
+            distances[shelter.y][shelter.x]
         })
         .sum()
 }
 
-fn heuristic(positions: &[Point], shelter_distances: &[HashMap<Point, usize>]) -> usize {
+fn heuristic(positions: &[Point], shelter_distances: &[Vec<Vec<Option<usize>>>]) -> usize {
     positions
         .iter()
         .zip(shelter_distances)
-        .map(|(pos, distances)| *distances.get(pos).unwrap())
+        .filter_map(|(pos, distances)| distances[pos.y][pos.x])
         .max()
         .unwrap()
 }

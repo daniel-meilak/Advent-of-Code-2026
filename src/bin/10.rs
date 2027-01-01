@@ -4,15 +4,18 @@ use std::{
 };
 
 use itertools::Itertools;
-use rust_utils::point::Point as GenericPoint;
+use rust_utils::{grid::Grid, point::Point};
 
 advent_of_code::solution!(10);
 
-type Point = GenericPoint<usize>;
+const DIRECTIONS: [Point<isize>; 4] = [
+    Point::new(0, -1),
+    Point::new(0, 1),
+    Point::new(-1, 0),
+    Point::new(1, 0)
+];
 
-const DIRECTIONS: [(isize, isize); 4] = [(0, -1), (0, 1), (-1, 0), (1, 0)];
-
-fn parse(input: &str) -> (Vec<Vec<char>>, Vec<Point>, Vec<Point>) {
+fn parse(input: &str) -> (Grid<char>, Vec<Point<usize>>, Vec<Point<usize>>) {
     let mut grid = Vec::new();
     let mut starting_positions = Vec::new();
     let mut shelters = Vec::new();
@@ -33,26 +36,23 @@ fn parse(input: &str) -> (Vec<Vec<char>>, Vec<Point>, Vec<Point>) {
         grid.push(row);
     }
 
-    (grid, starting_positions, shelters)
+    (Grid::from_rows(grid).unwrap(), starting_positions, shelters)
 }
 
-fn distances_from(grid: &[Vec<char>], start: Point) -> Vec<Vec<Option<usize>>> {
-    let mut distances = grid.iter().map(|row| vec![None; row.len()]).collect_vec();
+fn distances_from(grid: &Grid<char>, start: Point<usize>) -> Grid<Option<usize>> {
+    let mut distances = Grid::new(grid.width(), grid.height(), None);
     let mut queue = VecDeque::from([start]);
 
-    distances[start.y][start.x] = Some(0);
+    distances[start] = Some(0);
 
     while let Some(current) = queue.pop_front() {
-        let next_distance = distances[current.y][current.x].unwrap() + 1;
+        let next_distance = distances[current].unwrap() + 1;
 
-        for (dx, dy) in DIRECTIONS {
-            let next = Point::new(
-                current.x.wrapping_add_signed(dx),
-                current.y.wrapping_add_signed(dy),
-            );
+        for dir in DIRECTIONS {
+            let next = current.wrapping_add_signed(dir);
 
-            if grid[next.y][next.x] != '#' && distances[next.y][next.x].is_none() {
-                distances[next.y][next.x] = Some(next_distance);
+            if grid[next] != '#' && distances[next].is_none() {
+                distances[next] = Some(next_distance);
                 queue.push_back(next);
             }
         }
@@ -69,16 +69,16 @@ fn instructions(input: &str) -> usize {
         .zip(shelters)
         .filter_map(|(&start, shelter)| {
             let distances = distances_from(&grid, start);
-            distances[shelter.y][shelter.x]
+            distances[shelter]
         })
         .sum()
 }
 
-fn heuristic(positions: &[Point], shelter_distances: &[Vec<Vec<Option<usize>>>]) -> usize {
+fn heuristic(positions: &[Point<usize>], shelter_distances: &[Grid<Option<usize>>]) -> usize {
     positions
         .iter()
         .zip(shelter_distances)
-        .filter_map(|(pos, distances)| distances[pos.y][pos.x])
+        .filter_map(|(&pos, distances)| distances[pos])
         .max()
         .unwrap()
 }
@@ -107,17 +107,16 @@ fn broadcast(input: &str) -> usize {
             break;
         }
 
-        for (dx, dy) in DIRECTIONS {
+        for dir in DIRECTIONS {
             let mut next = Vec::new();
 
             for pos in current.iter() {
-                let x = pos.x.wrapping_add_signed(dx);
-                let y = pos.y.wrapping_add_signed(dy);
+                let next_pos = pos.wrapping_add_signed(dir);
 
-                next.push(if grid[y][x] == '#' {
+                next.push(if grid[next_pos] == '#' {
                     *pos
                 } else {
-                    Point::new(x, y)
+                    next_pos
                 });
             }
 
